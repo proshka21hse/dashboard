@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>MP Trade Dashboard — Бюджеты и продвижение</title>
+  <style>
+    :root {
+      --bg: #f5f6fa;
+      --bg-card: #ffffff;
+      --border: #dde1e7;
+      --border-soft: #edf0f5;
+      --text-main: #17181a;
+      --text-muted: #777b82;
+      --accent-ozon: #005bff;
+      --accent-wb: #a100ff;
+      --accent-ym: #ffcc00;
+      --accent-ext: #00a8a8;
+      --accent-primary: #005bff;
+      --accent-atl: #555555;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    header.top-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .top-bar h1 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .top-bar .subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .top-bar-right {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    main.container {
+      padding: 16px 24px 32px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Глобальные фильтры */
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px 16px;
+      margin-bottom: 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .filter-group label {
+      color: var(--text-muted);
+    }
+
+    .filter-group select,
+    .filter-group input {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+    }
+
+    .filter-group select[multiple] {
+      height: 64px;
+    }
+
+    /* Табы */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    .tab-button {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-button.active {
+      background: #17181a;
+      color: #fff;
+    }
+
+    .tab-content {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      background: #f2f3f7;
+      color: var(--text-muted);
+    }
+
+    .row-2col {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+    }
+
+    /* Таблицы */
+    .table-wrap {
+      max-height: 340px;
+      overflow: auto;
+      border-radius: 6px;
+      border: 1px solid var(--border-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 6px 8px;
+      text-align: right;
+      border-bottom: 1px solid #f2f2f5;
+      white-space: nowrap;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    th {
+      font-weight: 600;
+      background: #fafbff;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fafafa;
+    }
+
+    /* Пилюли и бары */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      border: 1px solid #e2e4ea;
+      background: #fff;
+      color: var(--text-muted);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-ozon { background: var(--accent-ozon); }
+    .dot-wb { background: var(--accent-wb); }
+    .dot-ym { background: var(--accent-ym); }
+    .dot-ext { background: var(--accent-ext); }
+    .dot-atl { background: var(--accent-atl); }
+
+    .bar-cell {
+      min-width: 120px;
+    }
+
+    .bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #e4e7f0;
+      overflow: hidden;
+    }
+
+    .bar-inner {
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent-primary);
+    }
+
+    /* Переключатель периода бюджета */
+    .period-toggle {
+      display: inline-flex;
+      background: #f2f3f7;
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .period-toggle button {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .period-toggle button.active {
+      background: #fff;
+      color: var(--text-main);
+      box-shadow: 0 0 0 1px #d1d4de;
+    }
+
+    /* Медийка (стиль Ozon) */
+    .media-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      margin-top: 4px;
+    }
+
+    .media-title {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .media-filters-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      flex: 1;
+      position: relative;
+    }
+
+    .search-input input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .chip-select {
+      min-width: 140px;
+    }
+
+    .chip-select select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .media-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    /* Журнал performance */
+    .journal-filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .journal-filters span {
+      background: #f2f3f7;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    /* Справочник */
+    .dict-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 2fr 1.2fr 1.3fr;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .dict-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+
+    .dict-card h3 {
+      margin: 0 0 4px;
+      font-size: 13px;
+    }
+
+    .dict-card p {
+      margin: 2px 0;
+      color: var(--text-muted);
+    }
+
+    .dict-meta {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 1200px) {
+      .filters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .row-2col {
+        grid-template-columns: 1fr;
+      }
+      .dict-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .tabs {
+        flex-wrap: wrap;
+      }
+      .media-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .media-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .dict-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div>
+      <h1>Marketplace Trade Dashboard</h1>
+      <div class="subtitle">Бюджет, value streams (DIY / KIDS / Beauty) и инструменты МП</div>
+    </div>
+    <div class="top-bar-right">
+      Демо‑интерфейс · данные условные
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Глобальные фильтры -->
+    <section class="filters">
+      <div class="filter-group">
+        <label>Период (диапазон дат)</label>
+        <input id="dateRange" type="text" value="01.01.2025 – 31.12.2025" />
+      </div>
+
+      <div class="filter-group">
+        <label>Маркетплейсы</label>
+        <select id="mpSelect" multiple>
+          <option value="all" selected>Все маркетплейсы</option>
+          <option value="ozon">Ozon</option>
+          <option value="wb">Wildberries</option>
+          <option value="ym">Яндекс Маркет</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Дополнительные каналы</label>
+        <select id="extraSelect" multiple>
+          <option value="all" selected>Все каналы</option>
+          <option value="vk">VK реклама</option>
+          <option value="tg">Telegram Ads</option>
+          <option value="olv">OLV / видео</option>
+          <option value="tv">TV</option>
+          <option value="ooh">OOH / наружка</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Value stream</label>
+        <select id="streamSelect">
+          <option value="all" selected>Все value streams</option>
+          <option value="diy">DIY</option>
+          <option value="kids">KIDS</option>
+          <option value="beauty">Beauty</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>sSKU</label>
+        <select id="skuSelect">
+          <option value="all" selected>Все sSKU</option>
+          <option value="sku-1">SKU‑12345</option>
+          <option value="sku-2">SKU‑67890</option>
+          <option value="sku-3">SKU‑99999</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Категория (детальная)</label>
+        <select id="categorySelect">
+          <option value="all" selected>Все категории</option>
+          <option value="tools">Инструменты</option>
+          <option value="toys">Игрушки</option>
+          <option value="cosmetics">Косметика</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Табы -->
+    <nav class="tabs">
+      <button class="tab-button active" data-tab="budget">Бюджет и распределение</button>
+      <button class="tab-button" data-tab="perf">Performance внутри МП</button>
+      <button class="tab-button" data-tab="media">Медийная реклама</button>
+      <button class="tab-button" data-tab="crm">CRM / Direct</button>
+      <button class="tab-button" data-tab="content">Контент / отзывы / бренд</button>
+      <button class="tab-button" data-tab="dict">Справочник инструментов</button>
+    </nav>
+
+    <!-- TAB 1: Бюджет -->
+    <section id="budget" class="tab-content active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">План / факт бюджета</div>
+            <div class="card-subtitle">По маркетплейсам, value streams (DIY / KIDS / Beauty) и категориям; ДРР вместо ROAS</div>
+          </div>
+          <div class="period-toggle" id="periodToggle">
+            <button data-period="year" class="active">Год</button>
+            <button data-period="quarter">Квартал</button>
+            <button data-period="month">Месяц</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="budgetKpis"></div>
+
+        <div class="row-2col">
+          <div>
+            <div class="card-subtitle" style="margin-bottom:6px;">Распределение плана и остатка по value streams</div>
+            <div class="table-wrap">
+              <table id="streamsTable">
+                <thead>
+                  <tr>
+                    <th>Value stream</th>
+                    <th>План, ₽</th>
+                    <th>Потрачено, ₽</th>
+                    <th>Остаток, ₽</th>
+                    <th>Остаток, %</th>
+                    <th>ДРР факт, %</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="card-subtitle" style="margin-bottom:6px;">Доля бюджета по value streams (факт расхода)</div>
+            <div class="table-wrap">
+              <table id="streamsShareTable">
+                <thead>
+                  <tr>
+                    <th>Value stream</th>
+                    <th>Доля бюджета</th>
+                    <th>Расход, ₽</th>
+                    <th>Выручка, ₽</th>
+                    <th>ДРР, %</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-2col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Распределение бюджета по маркетплейсам</div>
+              <div class="card-subtitle">План / факт / ДРР за выбранный период</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="mpBudgetTable">
+              <thead>
+                <tr>
+                  <th>Маркетплейс / канал</th>
+                  <th>План, ₽</th>
+                  <th>Потрачено, ₽</th>
+                  <th>Остаток, ₽</th>
+                  <th>Доля бюджета</th>
+                  <th>Выручка, ₽</th>
+                  <th>ДРР, %</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Распределение бюджета по категориям</div>
+              <div class="card-subtitle">С учётом выбранных МП и value streams</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="categoryBudgetTable">
+              <thead>
+                <tr>
+                  <th>Категория</th>
+                  <th>План, ₽</th>
+                  <th>Потрачено, ₽</th>
+                  <th>Остаток, ₽</th>
+                  <th>Доля бюджета</th>
+                  <th>Выручка, ₽</th>
+                  <th>ДРР, %</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Performance -->
+    <section id="perf" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Журнал продвижения (Performance внутри МП)</div>
+            <div class="card-subtitle">Формат mpstats: Ozon / WB / Я.Маркет; срезы по value stream (DIY / KIDS / Beauty), SKU, категории, инструменту</div>
+          </div>
+          <div class="tag">Модель: CPC / CPO / CPM, ключевая метрика — ДРР</div>
+        </div>
+
+        <div class="journal-filters">
+          <span>Фильтры: МП, инструмент, value stream, sSKU, категория, дата</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Дата</th>
+                <th>Маркетплейс</th>
+                <th>Value stream</th>
+                <th>Инструмент</th>
+                <th>SKU</th>
+                <th>Категория</th>
+                <th>Модель оплаты</th>
+                <th>Показы</th>
+                <th>Клики</th>
+                <th>Заказы</th>
+                <th>Расход, ₽</th>
+                <th>Выручка, ₽</th>
+                <th>CPC, ₽</th>
+                <th>CPO, ₽</th>
+                <th>CTR, %</th>
+                <th>CR, %</th>
+                <th>ДРР, %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>01.03.2025</td>
+                <td>Ozon</td>
+                <td>DIY</td>
+                <td>Спецразмещение</td>
+                <td>SKU‑12345</td>
+                <td>Инструменты</td>
+                <td>CPC</td>
+                <td>120 000</td>
+                <td>8 500</td>
+                <td>540</td>
+                <td>32 300</td>
+                <td>1 750 000</td>
+                <td>3,80</td>
+                <td>59,81</td>
+                <td>7,08</td>
+                <td>6,35</td>
+                <td>1,85</td>
+              </tr>
+              <tr>
+                <td>01.03.2025</td>
+                <td>Ozon</td>
+                <td>Beauty</td>
+                <td>Оплата за заказ</td>
+                <td>SKU‑67890</td>
+                <td>Косметика</td>
+                <td>CPO</td>
+                <td>—</td>
+                <td>—</td>
+                <td>120</td>
+                <td>18 000</td>
+                <td>650 000</td>
+                <td>—</td>
+                <td>150,00</td>
+                <td>—</td>
+                <td>—</td>
+                <td>2,77</td>
+              </tr>
+              <tr>
+                <td>01.03.2025</td>
+                <td>Wildberries</td>
+                <td>DIY</td>
+                <td>WB.Продвижение (поиск)</td>
+                <td>SKU‑99999</td>
+                <td>Инструменты</td>
+                <td>CPC</td>
+                <td>90 000</td>
+                <td>4 200</td>
+                <td>260</td>
+                <td>19 400</td>
+                <td>620 000</td>
+                <td>4,62</td>
+                <td>74,61</td>
+                <td>4,67</td>
+                <td>6,19</td>
+                <td>3,13</td>
+              </tr>
+              <tr>
+                <td>01.03.2025</td>
+                <td>Яндекс Маркет</td>
+                <td>KIDS</td>
+                <td>Буст продаж</td>
+                <td>SKU‑12345</td>
+                <td>Игрушки</td>
+                <td>CPO</td>
+                <td>—</td>
+                <td>—</td>
+                <td>180</td>
+                <td>21 600</td>
+                <td>980 000</td>
+                <td>—</td>
+                <td>120,00</td>
+                <td>—</td>
+                <td>—</td>
+                <td>2,20</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Медийная реклама -->
+    <section id="media" class="tab-content">
+      <div class="card" style="padding:16px 18px;">
+        <div class="media-header">
+          <div class="media-title">Медийная реклама</div>
+          <div class="media-actions">
+            <button class="btn">Дополнительно ▾</button>
+            <button class="btn btn-primary">Создать кампанию</button>
+          </div>
+        </div>
+
+        <div class="media-filters-row">
+          <div class="search-input">
+            <input type="text" placeholder="Поиск по кампаниям" />
+          </div>
+          <div class="chip-select">
+            <select>
+              <option>Формат</option>
+              <option>Баннер</option>
+              <option>Видеобаннер</option>
+              <option>Промо‑баннер</option>
+            </select>
+          </div>
+          <div class="chip-select">
+            <select>
+              <option>Статус</option>
+              <option>Активные</option>
+              <option>Архив</option>
+              <option>На модерации</option>
+            </select>
+          </div>
+          <div class="chip-select">
+            <select>
+              <option>Тип оплаты</option>
+              <option>Показы (CPM)</option>
+              <option>vCPM</option>
+            </select>
+          </div>
+          <div class="chip-select">
+            <select>
+              <option>Дата</option>
+              <option>Сегодня</option>
+              <option>Последние 7 дней</option>
+              <option>Этот месяц</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Формат</th>
+                <th>Тип оплаты</th>
+                <th>Бюджет</th>
+                <th>Тип бюджета</th>
+                <th>Показы</th>
+                <th>Клики</th>
+                <th>CTR, %</th>
+                <th>Расход, ₽</th>
+                <th>Выручка, ₽</th>
+                <th>ДРР, %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>7249158</td>
+                <td>DIY — акции в инструментах</td>
+                <td>Баннер</td>
+                <td>Показы (CPM)</td>
+                <td>1 000 ₽</td>
+                <td>За день</td>
+                <td>120 000</td>
+                <td>480</td>
+                <td>0,40</td>
+                <td>980 ₽</td>
+                <td>45 000 ₽</td>
+                <td>2,18</td>
+              </tr>
+              <tr>
+                <td>7287960</td>
+                <td>KIDS — зимняя коллекция</td>
+                <td>Баннер</td>
+                <td>Показы (CPM)</td>
+                <td>5 000 ₽</td>
+                <td>За день</td>
+                <td>420 000</td>
+                <td>1 680</td>
+                <td>0,40</td>
+                <td>4 900 ₽</td>
+                <td>120 000 ₽</td>
+                <td>4,08</td>
+              </tr>
+              <tr>
+                <td>7288149</td>
+                <td>Beauty — видео‑ролик</td>
+                <td>Видеобаннер</td>
+                <td>vCPM</td>
+                <td>8 000 ₽</td>
+                <td>За день</td>
+                <td>260 000</td>
+                <td>910</td>
+                <td>0,35</td>
+                <td>7 600 ₽</td>
+                <td>95 000 ₽</td>
+                <td>8,00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CRM -->
+    <section id="crm" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">CRM / Direct‑коммуникации</div>
+            <div class="card-subtitle">Email, Push, Центр уведомлений (Ozon, WB, Я.Маркет)</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Площадка</th>
+                <th>Канал</th>
+                <th>Отправок</th>
+                <th>Открытий</th>
+                <th>OR</th>
+                <th>Клики</th>
+                <th>CTR</th>
+                <th>CR в заказ</th>
+                <th>Заказы</th>
+                <th>Выручка, ₽</th>
+                <th>Расход, ₽</th>
+                <th>CPO, ₽</th>
+                <th>ДРР, %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ozon</td>
+                <td>Email (инд. рассылка)</td>
+                <td>600 000</td>
+                <td>54 000</td>
+                <td>9,0%</td>
+                <td>43 200</td>
+                <td>8,0%</td>
+                <td>11,0%</td>
+                <td>4 750</td>
+                <td>22 000 000</td>
+                <td>1 080 000</td>
+                <td>227,4</td>
+                <td>4,9</td>
+              </tr>
+              <tr>
+                <td>Ozon</td>
+                <td>Push</td>
+                <td>600 000</td>
+                <td>—</td>
+                <td>—</td>
+                <td>18 000</td>
+                <td>3,0%</td>
+                <td>7,0%</td>
+                <td>1 260</td>
+                <td>4 800 000</td>
+                <td>1 713 000</td>
+                <td>1 360,7</td>
+                <td>35,7</td>
+              </tr>
+              <tr>
+                <td>Яндекс Маркет</td>
+                <td>Email (моно‑бренд)</td>
+                <td>200 000</td>
+                <td>18 000</td>
+                <td>9,0%</td>
+                <td>16 000</td>
+                <td>8,0%</td>
+                <td>9,0%</td>
+                <td>1 440</td>
+                <td>6 100 000</td>
+                <td>400 000</td>
+                <td>277,8</td>
+                <td>6,6</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Контент / отзывы / бренд -->
+    <section id="content" class="tab-content">
+      <div class="card" style="margin-bottom: 12px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Отзывы за баллы и рейтинг</div>
+            <div class="card-subtitle">Влияние на CTR и CR по SKU, эффект на CPO и ДРР</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Площадка</th>
+                <th>Инструмент</th>
+                <th>Отзывов до</th>
+                <th>Отзывов после</th>
+                <th>Рейтинг</th>
+                <th>Расход на баллы, ₽</th>
+                <th>CTR до / после</th>
+                <th>CR до / после</th>
+                <th>ΔCTR, п.п.</th>
+                <th>ΔCR, п.п.</th>
+                <th>ΔCPO, ₽</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>SKU‑OZ‑DIY‑1</td>
+                <td>Ozon</td>
+                <td>Отзывы за баллы</td>
+                <td>3</td>
+                <td>48</td>
+                <td>4,9★</td>
+                <td>14 500</td>
+                <td>1,2% → 1,8%</td>
+                <td>3,1% → 4,6%</td>
+                <td>+0,6</td>
+                <td>+1,5</td>
+                <td>−21</td>
+              </tr>
+              <tr>
+                <td>SKU‑YM‑KIDS‑2</td>
+                <td>Я.Маркет</td>
+                <td>Отзывы за баллы</td>
+                <td>0</td>
+                <td>32</td>
+                <td>4,8★</td>
+                <td>9 600</td>
+                <td>0,9% → 1,5%</td>
+                <td>2,7% → 3,9%</td>
+                <td>+0,6</td>
+                <td>+1,2</td>
+                <td>−17</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Бренд‑зоны и спецпроекты</div>
+            <div class="card-subtitle">Page Views, вовлечение и продажи по value streams</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Площадка</th>
+                <th>Value stream</th>
+                <th>Формат</th>
+                <th>Проект</th>
+                <th>PV</th>
+                <th>Уник. пользователи</th>
+                <th>Время на стр.</th>
+                <th>Отказы</th>
+                <th>Клики в карточки</th>
+                <th>CR в заказ*</th>
+                <th>Выручка, ₽</th>
+                <th>Стоимость, ₽</th>
+                <th>Условн. ДРР*, %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ozon</td>
+                <td>DIY</td>
+                <td>Brand Zone</td>
+                <td>DIY — зимняя витрина</td>
+                <td>420 000</td>
+                <td>260 000</td>
+                <td>2:40</td>
+                <td>18%</td>
+                <td>84 000</td>
+                <td>2,3%</td>
+                <td>95 000 000</td>
+                <td>210 000 + 120 000/мес</td>
+                <td>~0,35</td>
+              </tr>
+              <tr>
+                <td>Я.Маркет</td>
+                <td>KIDS</td>
+                <td>Спецпроект</td>
+                <td>Колесо призов KIDS</td>
+                <td>1 200 000</td>
+                <td>780 000</td>
+                <td>3:10</td>
+                <td>22%</td>
+                <td>210 000</td>
+                <td>3,1%</td>
+                <td>210 000 000</td>
+                <td>10 000 000</td>
+                <td>4,8</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: Справочник -->
+    <section id="dict" class="tab-content">
+      <h2 style="font-size:16px;margin-bottom:8px;">Справочник инструментов</h2>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+        Краткое описание ключевых инструментов по площадкам и типам: Performance, медийка, CRM, контент.
+      </p>
+      <div class="dict-grid">
+        <div class="dict-card">
+          <h3>Ozon — Спецразмещение</h3>
+          <p>Платное продвижение в топ‑4 поиска и на главной. CPC‑модель, высокая кликабельность и контроль по ДРР.</p>
+          <div class="dict-meta">
+            <span class="pill"><span class="pill-dot dot-ozon"></span>Performance</span>
+            <span class="tag">CPC</span>
+            <span class="tag">Поиск / Главная</span>
+          </div>
+          <p>Бенчмарки: CTR ~6,8%, первая плитка ~11,6%.</p>
+        </div>
+
+        <div class="dict-card">
+          <h3>Ozon — Медийные баннеры</h3>
+          <p>Баннеры на главной, в поиске и категориях. CPM / vCPM, задача — охват и узнаваемость бренда.</p>
+          <div class="dict-meta">
+            <span class="pill"><span class="pill-dot dot-ozon"></span>Media</span>
+            <span class="tag">CPM / vCPM</span>
+            <span class="tag">Awareness</span>
+          </div>
+          <p>CTR ~0,3–0,4%; видеобаннеры с VTR 60–70%.</p>
+        </div>
+
+        <div class="dict-card">
+          <h3>Яндекс Маркет — Буст продаж</h3>
+          <p>Аукционное продвижение в ленте, байбоксе и блоках рекомендаций. Оплата только за доставленный заказ (CPO).</p>
+          <div class="dict-meta">
+            <span class="pill"><span class="pill-dot dot-ym"></span>Performance</span>
+            <span class="tag">CPO</span>
+            <span class="tag">Поиск / Лента</span>
+          </div>
+          <p>Списания не выше заданной ставки, ключевая метрика — ДРР по доставленным заказам.</p>
+        </div>
+
+        <div class="dict-card">
+          <h3>CRM — Email / Push / Центр уведомлений</h3>
+          <p>Direct‑коммуникации по поведенческим и товарным сегментам. Максимальная эффективность в value stream Loyalty.</p>
+          <div class="dict-meta">
+            <span class="pill"><span class="pill-dot dot-ext"></span>CRM / Direct</span>
+            <span class="tag">OR / CTR / CR</span>
+            <span class="tag">Loyalty / Retention</span>
+          </div>
+          <p>Примеры: Ozon mail OR ~9%, CTR ~8–11%; Центр уведомлений CTR ~9–10%.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Демо‑данные бюджета (year / quarter / month) по value streams DIY / KIDS / Beauty
+    const budgetData = {
+      year: {
+        planTotal: 45000000,
+        spentTotal: 18200000,
+        revenueTotal: 96000000,
+        streams: [
+          { name: 'DIY',    plan: 20000000, spent:  8200000, revenue: 42000000 },
+          { name: 'KIDS',   plan: 15000000, spent:  6000000, revenue: 32000000 },
+          { name: 'Beauty', plan: 10000000, spent:  4000000, revenue: 22000000 }
+        ],
+        mp: [
+          { mp: 'Ozon',          plan: 18000000, spent:  9000000, revenue: 52000000 },
+          { mp: 'Wildberries',   plan: 12000000, spent:  5400000, revenue: 25000000 },
+          { mp: 'Яндекс Маркет', plan:  9000000, spent:  2800000, revenue: 14000000 },
+          { mp: 'Доп. каналы',   plan:  6000000, spent:  1000000, revenue:  5000000 }
+        ],
+        categories: [
+          { cat: 'Инструменты', plan: 18000000, spent:  8000000, revenue: 44000000 },
+          { cat: 'Игрушки',     plan: 14000000, spent:  6000000, revenue: 30000000 },
+          { cat: 'Косметика',   plan: 13000000, spent:  4200000, revenue: 22000000 }
+        ]
+      },
+      quarter: {
+        planTotal: 12000000,
+        spentTotal: 5200000,
+        revenueTotal: 26000000,
+        streams: [
+          { name: 'DIY',    plan: 5000000, spent: 2200000, revenue: 12000000 },
+          { name: 'KIDS',   plan: 4000000, spent: 1900000, revenue:  9000000 },
+          { name: 'Beauty', plan: 3000000, spent: 1100000, revenue:  5000000 }
+        ],
+        mp: [
+          { mp: 'Ozon',          plan: 5200000, spent: 2600000, revenue: 15000000 },
+          { mp: 'Wildberries',   plan: 3600000, spent: 1400000, revenue:  6000000 },
+          { mp: 'Яндекс Маркет', plan: 2200000, spent:  800000, revenue:  3500000 },
+          { mp: 'Доп. каналы',   plan: 1000000, spent:  400000, revenue:  1500000 }
+        ],
+        categories: [
+          { cat: 'Инструменты', plan: 4600000, spent: 2000000, revenue: 13000000 },
+          { cat: 'Игрушки',     plan: 3800000, spent: 1700000, revenue:  8000000 },
+          { cat: 'Косметика',   plan: 3600000, spent: 1500000, revenue:  5000000 }
+        ]
+      },
+      month: {
+        planTotal: 4000000,
+        spentTotal: 1600000,
+        revenueTotal: 7800000,
+        streams: [
+          { name: 'DIY',    plan: 1600000, spent: 650000, revenue: 3200000 },
+          { name: 'KIDS',   plan: 1400000, spent: 570000, revenue: 2800000 },
+          { name: 'Beauty', plan: 1000000, spent: 380000, revenue: 1800000 }
+        ],
+        mp: [
+          { mp: 'Ozon',          plan: 1500000, spent:  680000, revenue: 3500000 },
+          { mp: 'Wildberries',   plan: 1200000, spent:  520000, revenue: 2200000 },
+          { mp: 'Яндекс Маркет', plan:  800000, spent:  260000, revenue: 1400000 },
+          { mp: 'Доп. каналы',   plan:  500000, spent:  140000, revenue:  700000 }
+        ],
+        categories: [
+          { cat: 'Инструменты', plan: 1500000, spent: 620000, revenue: 3400000 },
+          { cat: 'Игрушки',     plan: 1400000, spent: 580000, revenue: 2600000 },
+          { cat: 'Косметика',   plan: 1100000, spent: 400000, revenue: 1800000 }
+        ]
+      }
+    };
+
+    function fmtMoney(x) {
+      return x.toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function fmtPercent(x) {
+      if (isNaN(x)) return '—';
+      return x.toFixed(1) + '%';
+    }
+
+    function renderBudget(periodKey) {
+      const data = budgetData[periodKey];
+      if (!data) return;
+
+      const kpiContainer = document.getElementById('budgetKpis');
+      kpiContainer.innerHTML = '';
+
+      const spent = data.spentTotal;
+      const plan = data.planTotal;
+      const revenue = data.revenueTotal;
+      const remain = plan - spent;
+      const spentShare = plan ? (spent / plan) * 100 : 0;
+      const remainShare = 100 - spentShare;
+      const drr = revenue ? (spent / revenue) * 100 : NaN;
+
+      const kpis = [
+        {
+          label: 'План бюджета',
+          value: fmtMoney(plan),
+          sub: `Период: ${periodKey === 'year' ? 'год' : periodKey === 'quarter' ? 'квартал' : 'месяц'}`
+        },
+        {
+          label: 'Потрачено',
+          value: fmtMoney(spent),
+          sub: `Доля от плана: ${fmtPercent(spentShare)}`
+        },
+        {
+          label: 'Остаток',
+          value: fmtMoney(remain),
+          sub: `Остаток: ${fmtPercent(remainShare)}`
+        },
+        {
+          label: 'ДРР факт',
+          value: fmtPercent(drr),
+          sub: `Выручка: ${fmtMoney(revenue)}`
+        }
+      ];
+
+      kpis.forEach(k => {
+        const div = document.createElement('div');
+        div.className = 'kpi-card';
+        div.innerHTML = `
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-value">${k.value}</div>
+          <div class="kpi-sub">${k.sub}</div>
+        `;
+        kpiContainer.appendChild(div);
+      });
+
+      // Value streams
+      const tbodyStreams = document.querySelector('#streamsTable tbody');
+      const shareBody = document.querySelector('#streamsShareTable tbody');
+      tbodyStreams.innerHTML = '';
+      shareBody.innerHTML = '';
+
+      const totalSpentStreams = data.streams.reduce((s, x) => s + x.spent, 0);
+
+      data.streams.forEach(s => {
+        const remainStream = s.plan - s.spent;
+        const remainPct = s.plan ? (remainStream / s.plan) * 100 : 0;
+        const drrStream = s.revenue ? (s.spent / s.revenue) * 100 : NaN;
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${s.name}</td>
+          <td>${fmtMoney(s.plan)}</td>
+          <td>${fmtMoney(s.spent)}</td>
+          <td>${fmtMoney(remainStream)}</td>
+          <td>${fmtPercent(remainPct)}</td>
+          <td>${fmtPercent(drrStream)}</td>
+        `;
+        tbodyStreams.appendChild(row);
+
+        const share = totalSpentStreams ? (s.spent / totalSpentStreams) * 100 : 0;
+        const shareRow = document.createElement('tr');
+        shareRow.innerHTML = `
+          <td>${s.name}</td>
+          <td class="bar-cell">
+            <div class="bar"><div class="bar-inner" style="width:${share.toFixed(1)}%;"></div></div>
+          </td>
+          <td>${fmtMoney(s.spent)}</td>
+          <td>${fmtMoney(s.revenue)}</td>
+          <td>${fmtPercent(drrStream)}</td>
+        `;
+        shareBody.appendChild(shareRow);
+      });
+
+      // Маркетплейсы
+      const mpBody = document.querySelector('#mpBudgetTable tbody');
+      mpBody.innerHTML = '';
+      const mpTotalSpent = data.mp.reduce((s, x) => s + x.spent, 0);
+
+      data.mp.forEach(m => {
+        const remainMp = m.plan - m.spent;
+        const shareMp = mpTotalSpent ? (m.spent / mpTotalSpent) * 100 : 0;
+        const drrMp = m.revenue ? (m.spent / m.revenue) * 100 : NaN;
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${m.mp}</td>
+          <td>${fmtMoney(m.plan)}</td>
+          <td>${fmtMoney(m.spent)}</td>
+          <td>${fmtMoney(remainMp)}</td>
+          <td class="bar-cell">
+            <div class="bar"><div class="bar-inner" style="width:${shareMp.toFixed(1)}%;"></div></div>
+          </td>
+          <td>${fmtMoney(m.revenue)}</td>
+          <td>${fmtPercent(drrMp)}</td>
+        `;
+        mpBody.appendChild(row);
+      });
+
+      // Категории
+      const catBody = document.querySelector('#categoryBudgetTable tbody');
+      catBody.innerHTML = '';
+      const catTotalSpent = data.categories.reduce((s, x) => s + x.spent, 0);
+
+      data.categories.forEach(c => {
+        const remainCat = c.plan - c.spent;
+        const shareCat = catTotalSpent ? (c.spent / catTotalSpent) * 100 : 0;
+        const drrCat = c.revenue ? (c.spent / c.revenue) * 100 : NaN;
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${c.cat}</td>
+          <td>${fmtMoney(c.plan)}</td>
+          <td>${fmtMoney(c.spent)}</td>
+          <td>${fmtMoney(remainCat)}</td>
+          <td class="bar-cell">
+            <div class="bar"><div class="bar-inner" style="width:${shareCat.toFixed(1)}%;"></div></div>
+          </td>
+          <td>${fmtMoney(c.revenue)}</td>
+          <td>${fmtPercent(drrCat)}</td>
+        `;
+        catBody.appendChild(row);
+      });
+    }
+
+    // Переключение периода
+    const periodButtons = document.querySelectorAll('#periodToggle button');
+    periodButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        periodButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderBudget(btn.dataset.period);
+      });
+    });
+
+    // Табы
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.tab;
+        tabButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        tabContents.forEach(tc => tc.classList.toggle('active', tc.id === id));
+      });
+    });
+
+    // Инициализация
+    renderBudget('year');
+  </script>
+</body>
+</html>
